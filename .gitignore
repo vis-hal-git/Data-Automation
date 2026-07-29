@@ -1,0 +1,25 @@
+# ── never commit: confidential inspection data / OCR of Secret documents ──
+*.pdf
+*.xlsx
+*.xls
+.ocr_cache/
+data/
+documents/
+
+# ── large model binaries (not tracked in git) ──
+# The embedding model is loaded locally at runtime; if absent it auto-downloads
+# from HuggingFace. Ship models/all-MiniLM-L6-v2 with the offline USB copy only.
+models/
+*.gguf
+*.safetensors
+*.onnx
+
+# ── python / tooling ──
+__pycache__/
+*.pyc
+.venv/
+venv/
+env/
+.streamlit/secrets.toml
+.DS_Store
+Thumbs.db
