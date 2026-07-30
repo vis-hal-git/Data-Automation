@@ -11,6 +11,9 @@ REM Never phone home to Hugging Face at runtime (models are bundled locally).
 set HF_HUB_OFFLINE=1
 set TRANSFORMERS_OFFLINE=1
 set HF_HUB_DISABLE_SYMLINKS=1
+REM Disable Streamlit's file watcher — it crashes when it introspects PyTorch
+REM (torch._classes). Required whenever torch is installed.
+set STREAMLIT_SERVER_FILE_WATCHER_TYPE=none
 
 echo ============================================
 echo    GSIS-P / SMIR Reconciliation
@@ -21,5 +24,5 @@ echo.
 echo   Press Ctrl+C to stop.
 echo.
 
-python -m streamlit run reconcile.py --server.port 8502 --server.address 0.0.0.0 --server.headless true
+python -m streamlit run reconcile.py --server.port 8502 --server.address 0.0.0.0 --server.headless true --server.fileWatcherType none
 pause
