@@ -1409,24 +1409,31 @@ except Exception as e:
     st.error(f"Could not read the Excel file: {e}")
     st.stop()
 
-# Map the file's columns onto the fixed 19-col schema by NORMALIZED name, so a
-# case/spacing/punctuation variant ('Target value' -> 'Target Value') is matched
-# and RENAMED (never duplicated). A schema column with no match is added empty.
-_norm_to_actual = {}
-for c in df_raw.columns:
-    _norm_to_actual.setdefault(_norm(c), c)
-_added = []
-for c in SCHEMA:
-    actual = _norm_to_actual.get(_norm(c))
-    if actual is None:
-        df_raw[c] = None            # genuinely missing -> add empty column
-        _added.append(c)
-    elif actual != c:
-        df_raw = df_raw.rename(columns={actual: c})   # variant name -> canonical
-df_raw = df_raw[SCHEMA]  # lock column order to the fixed schema
-if _added:
-    st.warning(f"Excel was missing {len(_added)} column(s) — added empty: {_added}. "
-               f"The download keeps the fixed 19-column schema.")
+# Map the file's columns onto the fixed 19-col schema.
+if len(df_raw.columns) == len(SCHEMA):
+    # Exactly 19 columns: this IS the fixed schema (its order never changes), so map
+    # by POSITION and adopt the canonical names — header-text variations are ignored
+    # and NOTHING is added. This avoids falsely "adding" columns that are really there.
+    df_raw.columns = SCHEMA
+else:
+    # A different count: match by NORMALIZED name (case/spacing/punctuation tolerant,
+    # 'Target value' -> 'Target Value') and RENAME (never duplicate). Only a genuinely
+    # absent schema column is added empty.
+    _norm_to_actual = {}
+    for c in df_raw.columns:
+        _norm_to_actual.setdefault(_norm(c), c)
+    _added = []
+    for c in SCHEMA:
+        actual = _norm_to_actual.get(_norm(c))
+        if actual is None:
+            df_raw[c] = None            # genuinely missing -> add empty column
+            _added.append(c)
+        elif actual != c:
+            df_raw = df_raw.rename(columns={actual: c})   # variant name -> canonical
+    df_raw = df_raw[SCHEMA]  # lock column order to the fixed schema
+    if _added:
+        st.warning(f"Excel had {len(df_raw.columns) - len(_added)} of 19 columns — added "
+                   f"{len(_added)} empty: {_added}. The download keeps the fixed 19-column schema.")
 # Strip residual :select:/:selected:/:unselect: tokens from EVERY cell (artifacts).
 for _c in df_raw.columns:
     df_raw[_c] = df_raw[_c].map(strip_residuals)
